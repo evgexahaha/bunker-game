@@ -35,3 +35,13 @@ export function getName(): string {
 export function setName(name: string): void {
   localStorage.setItem(NAME_KEY, name.trim());
 }
+
+const AVATAR_KEY = 'bunker:avatar';
+
+export function getAvatar(): string {
+  return localStorage.getItem(AVATAR_KEY) || '';
+}
+
+export function setAvatar(avatar: string): void {
+  localStorage.setItem(AVATAR_KEY, avatar);
+}

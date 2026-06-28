@@ -1,5 +1,39 @@
 import { Link } from 'react-router-dom';
-import type { PublicState } from '../types';
+import type { PublicPlayer, PublicState } from '../types';
+import Avatar from './Avatar';
+import Portrait from './Portrait';
+
+function PlayerCard({ p, you, survived }: { p: PublicPlayer; you: boolean; survived: boolean }) {
+  return (
+    <div
+      className={`rounded-xl border p-3 ${
+        survived ? 'border-emerald-800/60 bg-emerald-950/20' : 'border-zinc-800 bg-zinc-900/50'
+      }`}
+    >
+      <div className="flex items-start gap-3">
+        <Portrait traits={p.revealedTraits} size={56} />
+        <div className="min-w-0 flex-1">
+          <div className="mb-2 flex items-center gap-2">
+            <Avatar src={p.avatar || undefined} name={p.name} size={22} />
+            <span className={`truncate font-medium ${p.eliminated ? 'text-zinc-400 line-through' : ''}`}>
+              {p.name}
+            </span>
+            {p.isHost && <span title="Хост">👑</span>}
+            {you && <span className="text-xs text-zinc-500">(вы)</span>}
+          </div>
+          <ul className="space-y-1 text-sm">
+            {p.revealedTraits.map((t) => (
+              <li key={t.key}>
+                <span className="text-zinc-500">{t.label}: </span>
+                <span className="text-zinc-200">{t.value}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Finished({
   state,
@@ -13,7 +47,7 @@ export default function Finished({
   const youSurvived = survivors.some((p) => p.id === state.youId);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="text-center text-4xl font-bold">Игра окончена</h1>
       <p className="mt-2 text-center text-lg">
         {youSurvived ? (
@@ -23,29 +57,29 @@ export default function Finished({
         )}
       </p>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-emerald-800/60 bg-emerald-950/20 p-5">
-          <h2 className="mb-3 font-medium text-emerald-400">🚪 В бункере</h2>
-          <ul className="space-y-1">
-            {survivors.map((p) => (
-              <li key={p.id}>
-                {p.name}
-                {p.id === state.youId && <span className="text-xs text-zinc-500"> (вы)</span>}
-              </li>
-            ))}
-          </ul>
+      <section className="mt-8">
+        <h2 className="mb-3 text-lg font-medium text-emerald-400">
+          🚪 В бункере ({survivors.length})
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {survivors.map((p) => (
+            <PlayerCard key={p.id} p={p} you={p.id === state.youId} survived />
+          ))}
         </div>
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
-          <h2 className="mb-3 font-medium text-zinc-400">☠️ Снаружи</h2>
-          <ul className="space-y-1 text-zinc-400">
+      </section>
+
+      {eliminated.length > 0 && (
+        <section className="mt-8">
+          <h2 className="mb-3 text-lg font-medium text-zinc-400">
+            ☠️ Остались снаружи ({eliminated.length})
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2">
             {eliminated.map((p) => (
-              <li key={p.id} className="line-through">
-                {p.name}
-              </li>
+              <PlayerCard key={p.id} p={p} you={p.id === state.youId} survived={false} />
             ))}
-          </ul>
-        </div>
-      </div>
+          </div>
+        </section>
+      )}
 
       <div className="mt-8 flex justify-center gap-3">
         {state.isHost ? (

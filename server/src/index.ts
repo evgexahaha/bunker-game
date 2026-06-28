@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Server } from 'socket.io';
 import type { TraitKey } from './types';
 import { createPlayer, createRoom, deleteRoom, findPlayerBySocket, getRoom } from './rooms';
-import { castVote, restartToLobby, revealTrait, startGame } from './game';
+import { castVote, restartToLobby, revealTrait, startGame, useAbility } from './game';
 import { buildState } from './state';
 
 const PORT = Number(process.env.PORT) || 3001;
@@ -87,6 +87,22 @@ io.on('connection', (socket) => {
     emitState(room.code);
   });
 
+  // ——— Редактирование профиля: имя и/или аватар (картинка) ———
+  socket.on('profile:update', (payload) => {
+    const found = findPlayerBySocket(socket.id);
+    if (!found) return;
+    const { room, player } = found;
+    if (typeof payload?.name === 'string') {
+      const n = payload.name.trim().slice(0, 24);
+      if (n) player.name = n;
+    }
+    if (typeof payload?.avatar === 'string') {
+      // Лимит ~150 КБ data-URL, чтобы не раздувать состояние комнаты.
+      if (payload.avatar.length <= 200000) player.avatar = payload.avatar;
+    }
+    emitState(room.code);
+  });
+
   // ——— Старт игры (только хост) ———
   socket.on('game:start', () => {
     const found = findPlayerBySocket(socket.id);
@@ -125,6 +141,27 @@ io.on('connection', (socket) => {
     if (err) {
       socket.emit('game:error', err);
       return;
+    }
+    emitState(room.code);
+  });
+
+  // ——— Спец-возможность ———
+  socket.on('ability:use', (payload) => {
+    const found = findPlayerBySocket(socket.id);
+    if (!found) return;
+    const { room, player } = found;
+    const targetId = payload?.targetId ? String(payload.targetId) : undefined;
+    const result = useAbility(room, player, { targetId });
+    if (result.error) {
+      socket.emit('game:error', result.error);
+      return;
+    }
+    if (result.peek) {
+      io.to(result.peek.toSocketId).emit('ability:peek', {
+        targetName: result.peek.targetName,
+        label: result.peek.label,
+        value: result.peek.value,
+      });
     }
     emitState(room.code);
   });

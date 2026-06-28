@@ -36,6 +36,7 @@ export function createPlayer(opts: {
     id: opts.id,
     socketId: opts.socketId,
     name: opts.name,
+    avatar: '',
     isHost: opts.isHost,
     connected: true,
     eliminated: false,
@@ -43,6 +44,10 @@ export function createPlayer(opts: {
     revealed: emptyRevealed(),
     revealedThisRound: false,
     vote: null,
+    abilityType: null,
+    abilityUsed: false,
+    immune: false,
+    doubleVote: false,
   };
 }
 
@@ -56,6 +61,8 @@ export function createRoom(host: Player): Room {
     round: 0,
     turnId: null,
     capacity: 0,
+    votingInterval: 1,
+    roundsSinceVote: 0,
     scenario: null,
     players: [host],
     log: [],

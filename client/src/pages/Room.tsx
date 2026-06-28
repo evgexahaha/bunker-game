@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { socket, getClientId, getName, setName } from '../socket';
+import { socket, getClientId, getName, setName, getAvatar, setAvatar } from '../socket';
 import type { PublicState, TraitKey } from '../types';
 import Lobby from '../components/Lobby';
 import Game from '../components/Game';
 import Finished from '../components/Finished';
+import ProfileEditor from '../components/ProfileEditor';
 
 export default function Room() {
   const { code = '' } = useParams();
@@ -15,6 +16,10 @@ export default function Room() {
   const [joinError, setJoinError] = useState<string | null>(null);
   const [nameInput, setNameInput] = useState('');
   const [hasName, setHasName] = useState(!!getName());
+  const [editOpen, setEditOpen] = useState(false);
+  const [peek, setPeek] = useState<{ targetName: string; label: string; value: string } | null>(
+    null,
+  );
 
   const join = useCallback(
     (name: string) => {
@@ -22,7 +27,12 @@ export default function Room() {
         'room:join',
         { code: roomCode, name, clientId: getClientId() },
         (res: { ok: boolean; error?: string }) => {
-          if (!res?.ok) setJoinError(res?.error || 'Не удалось войти в комнату');
+          if (!res?.ok) {
+            setJoinError(res?.error || 'Не удалось войти в комнату');
+            return;
+          }
+          const av = getAvatar();
+          if (av) socket.emit('profile:update', { avatar: av });
         },
       );
     },
@@ -43,13 +53,18 @@ export default function Room() {
       const n = getName();
       if (n) join(n);
     }
+    function onPeek(p: { targetName: string; label: string; value: string }) {
+      setPeek(p);
+    }
     socket.on('room:state', onState);
     socket.on('game:error', onGameError);
     socket.on('connect', onConnect);
+    socket.on('ability:peek', onPeek);
     return () => {
       socket.off('room:state', onState);
       socket.off('game:error', onGameError);
       socket.off('connect', onConnect);
+      socket.off('ability:peek', onPeek);
     };
   }, [join]);
 
@@ -72,6 +87,12 @@ export default function Room() {
   const onReveal = (key: TraitKey) => socket.emit('game:reveal', { key });
   const onVote = (targetId: string) => socket.emit('vote:cast', { targetId });
   const onRestart = () => socket.emit('game:restart');
+  const onProfileUpdate = (newName: string, avatar: string) => {
+    setName(newName);
+    setAvatar(avatar);
+    socket.emit('profile:update', { name: newName, avatar });
+  };
+  const onUseAbility = (targetId?: string) => socket.emit('ability:use', { targetId });
 
   // Экран ввода имени (если зашли по прямой ссылке без сохранённого имени).
   if (!hasName) {
@@ -127,6 +148,8 @@ export default function Room() {
     );
   }
 
+  const me = state.players.find((p) => p.id === state.youId);
+
   return (
     <div className="relative">
       {error && (
@@ -134,9 +157,48 @@ export default function Room() {
           {error}
         </div>
       )}
-      {state.phase === 'lobby' && <Lobby state={state} onStart={onStart} />}
-      {state.phase === 'playing' && <Game state={state} onReveal={onReveal} onVote={onVote} />}
+      {state.phase === 'lobby' && (
+        <Lobby state={state} onStart={onStart} onEditProfile={() => setEditOpen(true)} />
+      )}
+      {state.phase === 'playing' && (
+        <Game
+          state={state}
+          onReveal={onReveal}
+          onVote={onVote}
+          onEditProfile={() => setEditOpen(true)}
+          onUseAbility={onUseAbility}
+        />
+      )}
       {state.phase === 'finished' && <Finished state={state} onRestart={onRestart} />}
+      {editOpen && me && (
+        <ProfileEditor
+          currentName={me.name}
+          currentAvatar={me.avatar}
+          onSave={onProfileUpdate}
+          onClose={() => setEditOpen(false)}
+        />
+      )}
+      {peek && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+          onClick={() => setPeek(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-zinc-700 bg-zinc-900 p-6 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-lg font-medium">🔍 Подсмотрено у {peek.targetName}</h2>
+            <p className="mt-3 text-xs uppercase tracking-wide text-zinc-500">{peek.label}</p>
+            <p className="mt-1 text-base">{peek.value}</p>
+            <button
+              onClick={() => setPeek(null)}
+              className="mt-5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500"
+            >
+              Понятно
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

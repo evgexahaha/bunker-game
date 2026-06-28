@@ -14,6 +14,22 @@ export type TraitKey =
 export type Phase = 'lobby' | 'playing' | 'finished';
 export type Stage = 'reveal' | 'vote' | null;
 
+export type AbilityType =
+  | 'immunity'
+  | 'doubleVote'
+  | 'revive'
+  | 'skipVote'
+  | 'heal'
+  | 'peek';
+
+export interface AbilityInfo {
+  type: AbilityType | null;
+  label: string;
+  used: boolean;
+  canUse: boolean;
+  needsTarget: boolean;
+}
+
 export interface Scenario {
   catastrophe: string;
   bunker: string;
@@ -32,11 +48,13 @@ export interface SelfTrait extends RevealedTrait {
 export interface PublicPlayer {
   id: string;
   name: string;
+  avatar: string;
   isHost: boolean;
   connected: boolean;
   eliminated: boolean;
   hasVoted: boolean;
   isTurn: boolean;
+  immune: boolean;
   revealedTraits: RevealedTrait[];
 }
 
@@ -51,9 +69,13 @@ export interface PublicState {
   capacity: number;
   activeCount: number;
   canStart: boolean;
+  votingInterval: number;
+  roundsUntilVote: number;
+  canSkipVote: boolean;
   scenario: Scenario | null;
   players: PublicPlayer[];
   self: SelfTrait[] | null;
+  ability: AbilityInfo | null;
   log: string[];
   lastEliminated: { id: string; name: string } | null;
 }

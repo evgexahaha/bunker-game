@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import type { PublicState } from '../types';
+import Avatar from './Avatar';
 
 export default function Lobby({
   state,
   onStart,
+  onEditProfile,
 }: {
   state: PublicState;
   onStart: () => void;
+  onEditProfile: () => void;
 }) {
   const [copied, setCopied] = useState(false);
   const link = `${window.location.origin}/room/${state.code}`;
@@ -37,15 +40,24 @@ export default function Lobby({
       </div>
 
       <div className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
-        <h2 className="mb-3 text-lg font-medium">
-          Игроки <span className="text-zinc-500">({state.players.length})</span>
-        </h2>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-medium">
+            Игроки <span className="text-zinc-500">({state.players.length})</span>
+          </h2>
+          <button
+            onClick={onEditProfile}
+            className="rounded-lg border border-zinc-700 px-3 py-1.5 text-sm transition hover:bg-zinc-800"
+          >
+            ✏️ Профиль
+          </button>
+        </div>
         <ul className="space-y-2">
           {state.players.map((p) => (
             <li
               key={p.id}
               className="flex items-center gap-3 rounded-lg bg-zinc-950/60 px-3 py-2"
             >
+              <Avatar src={p.avatar || undefined} name={p.name} size={36} />
               <span
                 className={`h-2.5 w-2.5 rounded-full ${
                   p.connected ? 'bg-emerald-500' : 'bg-zinc-600'
