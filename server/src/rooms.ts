@@ -60,6 +60,7 @@ export function createRoom(host: Player): Room {
     stage: null,
     round: 0,
     turnId: null,
+    style: 'classic',
     capacity: 0,
     votingInterval: 1,
     roundsSinceVote: 0,

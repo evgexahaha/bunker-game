@@ -6,10 +6,12 @@ export default function Lobby({
   state,
   onStart,
   onEditProfile,
+  onSetStyle,
 }: {
   state: PublicState;
   onStart: () => void;
   onEditProfile: () => void;
+  onSetStyle: (style: 'classic' | 'crazy' | 'combined') => void;
 }) {
   const [copied, setCopied] = useState(false);
   const link = `${window.location.origin}/room/${state.code}`;
@@ -71,6 +73,41 @@ export default function Lobby({
             </li>
           ))}
         </ul>
+      </div>
+
+      {/* Стиль игры */}
+      <div className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+        <h2 className="mb-3 text-lg font-medium">Стиль игры</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {(
+            [
+              { id: 'classic', title: 'Классический', desc: 'Реалистичные характеристики' },
+              { id: 'crazy', title: 'Пиздецовый', desc: 'Мемный треш-набор' },
+              { id: 'combined', title: 'Объединённый', desc: 'Все характеристики сразу' },
+            ] as const
+          ).map((s) => {
+            const active = state.style === s.id;
+            return (
+              <button
+                key={s.id}
+                onClick={() => state.isHost && onSetStyle(s.id)}
+                disabled={!state.isHost}
+                className={`rounded-xl border p-3 text-left transition ${
+                  active
+                    ? 'border-emerald-500 bg-emerald-950/30'
+                    : 'border-zinc-700 bg-zinc-950/40 hover:bg-zinc-800'
+                } ${!state.isHost ? 'cursor-default opacity-80' : ''}`}
+              >
+                <div className="flex items-center gap-2 font-medium">
+                  {active && <span className="text-emerald-400">✓</span>}
+                  {s.title}
+                </div>
+                <p className="mt-1 text-xs text-zinc-400">{s.desc}</p>
+              </button>
+            );
+          })}
+        </div>
+        {!state.isHost && <p className="mt-2 text-xs text-zinc-500">Стиль выбирает хост</p>}
       </div>
 
       <div className="mt-6 text-center">

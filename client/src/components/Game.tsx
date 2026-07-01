@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { PublicState, TraitKey } from '../types';
 import Avatar from './Avatar';
-import Portrait from './Portrait';
 
 export default function Game({
   state,
@@ -174,10 +173,14 @@ export default function Game({
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  <Portrait traits={p.revealedTraits} size={56} />
+                  <img
+                    src={p.art}
+                    alt=""
+                    className="h-14 w-14 shrink-0 rounded-xl border border-zinc-700 object-cover"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <Avatar src={p.avatar || undefined} name={p.name} size={22} />
+                      <Avatar src={p.avatar || undefined} name={p.name} size={20} />
                       <span
                         className={`h-2 w-2 rounded-full ${
                           p.connected ? 'bg-emerald-500' : 'bg-zinc-600'

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 
-// Уменьшаем картинку до 128px и сжимаем в JPEG, чтобы аватар был лёгким.
+// Уменьшаем картинку до 128px и сжимаем в JPEG, чтобы аватар-лого был лёгким.
 function resizeImage(file: File, max = 128): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -64,12 +64,15 @@ export default function ProfileEditor({
         className="w-full max-w-sm rounded-2xl border border-zinc-700 bg-zinc-900 p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="mb-4 text-lg font-medium">Профиль</h2>
+        <h2 className="mb-1 text-lg font-medium">Профиль</h2>
+        <p className="mb-4 text-xs text-zinc-500">
+          Лого — своя картинка. Портрет в игре подбирается автоматически по характеристикам.
+        </p>
 
         <div className="flex items-center gap-4">
           <div className="h-16 w-16 overflow-hidden rounded-full border border-zinc-700 bg-zinc-800">
             {avatar ? (
-              <img src={avatar} alt="аватар" className="h-full w-full object-cover" />
+              <img src={avatar} alt="лого" className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-2xl text-zinc-500">
                 {name.trim()[0]?.toUpperCase() || '?'}
@@ -82,7 +85,7 @@ export default function ProfileEditor({
               disabled={busy}
               className="rounded-lg border border-zinc-600 px-3 py-1.5 text-sm hover:bg-zinc-800 disabled:opacity-50"
             >
-              {busy ? 'Загрузка…' : 'Загрузить картинку'}
+              {busy ? 'Загрузка…' : 'Загрузить лого'}
             </button>
             {avatar && (
               <button

@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { PublicPlayer, PublicState } from '../types';
 import Avatar from './Avatar';
-import Portrait from './Portrait';
 
 function PlayerCard({ p, you, survived }: { p: PublicPlayer; you: boolean; survived: boolean }) {
   return (
@@ -11,10 +10,14 @@ function PlayerCard({ p, you, survived }: { p: PublicPlayer; you: boolean; survi
       }`}
     >
       <div className="flex items-start gap-3">
-        <Portrait traits={p.revealedTraits} size={56} />
+        <img
+          src={p.art}
+          alt=""
+          className="h-14 w-14 shrink-0 rounded-xl border border-zinc-700 object-cover"
+        />
         <div className="min-w-0 flex-1">
           <div className="mb-2 flex items-center gap-2">
-            <Avatar src={p.avatar || undefined} name={p.name} size={22} />
+            <Avatar src={p.avatar || undefined} name={p.name} size={20} />
             <span className={`truncate font-medium ${p.eliminated ? 'text-zinc-400 line-through' : ''}`}>
               {p.name}
             </span>

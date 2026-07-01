@@ -2,6 +2,7 @@ import type { AbilityInfo, Player, PublicPlayer, PublicState, Room, SelfTrait } 
 import { ABILITY_LABELS, TRAIT_LABELS, TRAIT_ORDER } from './types';
 import { activePlayers } from './rooms';
 import { abilityUsable } from './game';
+import { playerArt } from './avatarArt';
 
 function anyUnrevealed(room: Room): boolean {
   return activePlayers(room).some((p) => TRAIT_ORDER.some((k) => !p.revealed[k]));
@@ -39,6 +40,7 @@ function publicPlayer(room: Room, p: Player): PublicPlayer {
     id: p.id,
     name: p.name,
     avatar: p.avatar,
+    art: playerArt(p),
     isHost: p.id === room.hostId,
     connected: p.connected,
     eliminated: p.eliminated,
@@ -76,6 +78,7 @@ export function buildState(room: Room, viewerId: string): PublicState {
     turnId: room.turnId,
     youId: viewerId,
     isHost: room.hostId === viewerId,
+    style: room.style,
     capacity: room.capacity,
     activeCount: activePlayers(room).length,
     canStart: room.phase === 'lobby' && present >= 2,

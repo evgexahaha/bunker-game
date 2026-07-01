@@ -13,6 +13,7 @@ export type TraitKey =
 
 export type Phase = 'lobby' | 'playing' | 'finished';
 export type Stage = 'reveal' | 'vote' | null;
+export type GameStyle = 'classic' | 'crazy' | 'combined';
 
 export type AbilityType =
   | 'immunity'
@@ -49,6 +50,7 @@ export interface PublicPlayer {
   id: string;
   name: string;
   avatar: string;
+  art: string;
   isHost: boolean;
   connected: boolean;
   eliminated: boolean;
@@ -66,6 +68,7 @@ export interface PublicState {
   turnId: string | null;
   youId: string;
   isHost: boolean;
+  style: GameStyle;
   capacity: number;
   activeCount: number;
   canStart: boolean;

@@ -36,6 +36,9 @@ export const TRAIT_LABELS: Record<TraitKey, string> = {
 export type Phase = 'lobby' | 'playing' | 'finished';
 export type Stage = 'reveal' | 'vote' | null;
 
+// Стиль игры: classic — реалистичный (PDF), crazy — мемный (v2), combined — обе колоды сразу.
+export type GameStyle = 'classic' | 'crazy' | 'combined';
+
 // ——— Спец-возможности (реальные механики) ———
 export type AbilityType =
   | 'immunity' // иммунитет к ближайшему голосованию
@@ -65,7 +68,7 @@ export interface Player {
   id: string; // стабильный clientId (живёт в localStorage браузера)
   socketId: string; // текущий socket.id (меняется при переподключении)
   name: string;
-  avatar: string; // data-URL загруженной картинки (или '')
+  avatar: string; // загруженная картинка-лого (data-URL) или ''
   isHost: boolean;
   connected: boolean;
   eliminated: boolean;
@@ -86,6 +89,7 @@ export interface Room {
   stage: Stage;
   round: number;
   turnId: string | null; // чей сейчас ход открывать карту
+  style: GameStyle; // выбранный стиль игры
   capacity: number; // сколько мест в бункере (сколько выживут)
   votingInterval: number; // раз во сколько раундов открытия проходит голосование
   roundsSinceVote: number; // сколько раундов открытия прошло после последнего голосования
@@ -110,7 +114,8 @@ export interface SelfTrait extends RevealedTrait {
 export interface PublicPlayer {
   id: string;
   name: string;
-  avatar: string;
+  avatar: string; // загруженная картинка-лого (или '')
+  art: string; // путь к арт-портрету (/avatars/<cat>/<n>.webp)
   isHost: boolean;
   connected: boolean;
   eliminated: boolean;
@@ -136,6 +141,7 @@ export interface PublicState {
   turnId: string | null;
   youId: string;
   isHost: boolean;
+  style: GameStyle;
   capacity: number;
   activeCount: number;
   canStart: boolean;

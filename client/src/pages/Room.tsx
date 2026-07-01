@@ -93,6 +93,8 @@ export default function Room() {
     socket.emit('profile:update', { name: newName, avatar });
   };
   const onUseAbility = (targetId?: string) => socket.emit('ability:use', { targetId });
+  const onSetStyle = (style: 'classic' | 'crazy' | 'combined') =>
+    socket.emit('room:setStyle', { style });
 
   // Экран ввода имени (если зашли по прямой ссылке без сохранённого имени).
   if (!hasName) {
@@ -158,7 +160,12 @@ export default function Room() {
         </div>
       )}
       {state.phase === 'lobby' && (
-        <Lobby state={state} onStart={onStart} onEditProfile={() => setEditOpen(true)} />
+        <Lobby
+          state={state}
+          onStart={onStart}
+          onEditProfile={() => setEditOpen(true)}
+          onSetStyle={onSetStyle}
+        />
       )}
       {state.phase === 'playing' && (
         <Game

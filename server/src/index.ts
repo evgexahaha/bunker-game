@@ -87,7 +87,7 @@ io.on('connection', (socket) => {
     emitState(room.code);
   });
 
-  // ——— Редактирование профиля: имя и/или аватар (картинка) ———
+  // ——— Редактирование профиля: имя (аватар-портрет подбирается автоматически) ———
   socket.on('profile:update', (payload) => {
     const found = findPlayerBySocket(socket.id);
     if (!found) return;
@@ -100,6 +100,18 @@ io.on('connection', (socket) => {
       // Лимит ~150 КБ data-URL, чтобы не раздувать состояние комнаты.
       if (payload.avatar.length <= 200000) player.avatar = payload.avatar;
     }
+    emitState(room.code);
+  });
+
+  // ——— Выбор стиля игры (только хост, в лобби) ———
+  socket.on('room:setStyle', (payload) => {
+    const found = findPlayerBySocket(socket.id);
+    if (!found) return;
+    const { room, player } = found;
+    if (room.hostId !== player.id || room.phase !== 'lobby') return;
+    const allowed = ['classic', 'crazy', 'combined'];
+    if (!allowed.includes(payload?.style)) return;
+    room.style = payload.style;
     emitState(room.code);
   });
 

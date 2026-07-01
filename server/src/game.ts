@@ -2,18 +2,7 @@ import type { AbilityType, Player, Room, TraitKey } from './types';
 import { TRAIT_LABELS, TRAIT_ORDER } from './types';
 import { activePlayers } from './rooms';
 import { classifyAbility, HEALTHY_VALUE } from './abilities';
-import {
-  ABILITY,
-  BAGGAGE,
-  BIO,
-  FACTS,
-  HEALTH,
-  HOBBY,
-  PHOBIA,
-  PROFESSIONS,
-  SCENARIOS,
-  pick,
-} from './data/cards';
+import { DECKS, SCENARIOS, pick } from './data/cards';
 
 const SKIP = 'skip';
 
@@ -29,16 +18,9 @@ function shuffle<T>(arr: T[]): T[] {
 /** Раздаёт характеристики всем игрокам так, чтобы значения в каждой
  *  категории не повторялись между игроками (тянем из перемешанных колод). */
 function dealAllTraits(room: Room): void {
-  const pools: Record<TraitKey, string[]> = {
-    bio: shuffle(BIO),
-    profession: shuffle(PROFESSIONS),
-    health: shuffle(HEALTH),
-    hobby: shuffle(HOBBY),
-    phobia: shuffle(PHOBIA),
-    fact: shuffle(FACTS),
-    ability: shuffle(ABILITY),
-    baggage: shuffle(BAGGAGE),
-  };
+  const deck = DECKS[room.style] ?? DECKS.classic;
+  const pools = {} as Record<TraitKey, string[]>;
+  for (const key of TRAIT_ORDER) pools[key] = shuffle(deck[key]);
   room.players.forEach((p, i) => {
     p.traits = Object.fromEntries(
       TRAIT_ORDER.map((k) => [k, pools[k][i % pools[k].length]]),
